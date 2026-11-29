@@ -71,7 +71,7 @@ export const parseMarkdownTasks = (
     new Set(['☐', '✔', '✘', symbols.box, symbols.done, symbols.cancelled].filter(Boolean))
   ).sort((left, right) => right.length - left.length);
   const taskPattern = new RegExp(
-    `^([ \\t]*)(?:(?:[-+*]|\\d+[.)])[ \\t]+)?(\\[[ xX]\\]|${symbolNames.map(escapeRegex).join('|')})(?=[ \\t]|$)([ \\t]*)(.*)$`
+    `^([ \\t]*(?:(?:[-+*]|\\d+[.)])[ \\t]+)?)(\\[[ xX]\\]|${symbolNames.map(escapeRegex).join('|')})(?=[ \\t]|$)[ \\t]*(.*)$`
   );
   let fence: { marker: string; length: number; start: number; baseIndent: number } | undefined;
   let htmlBlock: { start: number; baseIndent: number } | undefined;
@@ -285,10 +285,10 @@ export const parseMarkdownTasks = (
 
     const task = raw.match(taskPattern);
     if (task) {
-      const markerStart = raw.indexOf(task[2], task[1].length);
-      const marker = task[2];
+      const [, prefix, marker, title] = task;
+      const markerStart = prefix.length;
       const tagged = (name: string) =>
-        !!findMarkdownTaskTag(task[4], new RegExp(`@${name}(?:\\([^)]*\\))?$`));
+        !!findMarkdownTaskTag(title, new RegExp(`@${name}(?:\\([^)]*\\))?$`));
       const status =
         tagged('cancelled') ||
         marker === '✘' ||
@@ -308,7 +308,7 @@ export const parseMarkdownTasks = (
         endLine: lines.length,
         level: parent ? parent.level + 1 : 0,
         parent: parent && parent.lineNumber,
-        title: task[4],
+        title,
         status,
         markerStart,
         markerEnd: markerStart + marker.length,

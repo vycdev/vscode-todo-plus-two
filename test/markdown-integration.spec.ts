@@ -808,6 +808,26 @@ describe('Markdown task integration', () => {
     expect(state.document.lineAt(4).text).to.equal('  * [ ] Ship @id(ship)');
   });
 
+  it('completes and reopens custom Markdown task symbols that also appear in the list marker', async () => {
+    for (const { prefix, box } of [
+      { prefix: '- ', box: '-' },
+      { prefix: '  + ', box: '+' },
+      { prefix: '12. ', box: '12' },
+      { prefix: '3) ', box: ')' },
+    ]) {
+      const original = prefix + box + ' Ship';
+      const state = loadMarkdown(original, {
+        'symbols.box': box,
+        'timekeeping.finished.enabled': false,
+      });
+      state.select(0);
+      await state.commands.toggleDone();
+      expect(state.document.getText(), original).to.equal(prefix + '✔ Ship');
+      await state.commands.toggleDone();
+      expect(state.document.getText()).to.equal(original);
+    }
+  });
+
   it('preserves cancelled status even when automatic finished tags are disabled', async () => {
     const state = loadMarkdown('[ ] Ship', { 'timekeeping.finished.enabled': false });
     state.select(0);
