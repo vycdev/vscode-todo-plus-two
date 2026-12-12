@@ -488,7 +488,13 @@ Todo files display attachment links as text. The HTML and Markdown export comman
 
 ## Archiving and export
 
-Run **Todo: Archive** to move finished tasks and attached notes. The default `InMultiSeparateFile` storage creates a per-source archive; `InSeparateFile` uses a workspace-root archive and `InSameFile` keeps an Archive project in the source. **Todo: Unarchive** restores same-file items to their recorded project. IDs remain plain text and relative attachment links are adjusted when archiving to a workspace-root file. The [Markdown notes section](#tasks-in-markdown-notes) explains how mixed finished and unfinished task hierarchies are archived.
+Run **Todo: Archive** to move finished tasks and attached notes. Set `todo.archive.type` to choose their destination.
+
+- `InMultiSeparateFile` (default) writes an archive beside each source file. For example, `tasks.todo` goes to `ARCHIVE.tasks.todo` and `notes.md` goes to `ARCHIVE.notes.md`.
+- `InSeparateFile` writes a shared archive at the workspace root, or beside the source if it is outside a workspace. With the default `todo.file.name` of `TODO`, this is `ARCHIVE.TODO` for Todo files and `ARCHIVE.TODO.md` for Markdown notes.
+- `InSameFile` puts tasks under an Archive project or Markdown heading in the source file. Set `todo.archive.name` to change its name.
+
+**Todo: Unarchive** is available in `InSameFile` mode and restores tasks to their recorded project. IDs remain plain text and relative attachment links are adjusted when archiving to a workspace-root file. The [Markdown notes section](#tasks-in-markdown-notes) explains how mixed finished and unfinished task hierarchies are archived.
 
 **Todo: Export to HTML** and **Todo: Export to Markdown** export the active Todo file, preserving hierarchy, statuses, notes, and inline formatting. **Todo: Copy Project with Statistics** copies the current project with its displayed statistics. Exports do not include fenced syntax highlighting or rendered attachment images.
 
