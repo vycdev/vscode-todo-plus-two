@@ -470,6 +470,8 @@ The Embedded view finds source comments and supports manual sibling ordering, wi
 
 Use Alt+S to start a task and Alt+T to pause or resume. Paused tasks carry `@paused`; `@toggle(...)` stores the timing history. Paused time is excluded from elapsed work and final durations. Set `todo.timekeeping.autoToggle` to true to pause other active tasks when starting another timer.
 
+The status bar timer shows elapsed work for a running task in the active document, or time remaining if the task has an estimate such as `@est(30m)`. Set `todo.timer.statusbar.enabled` to `"estimate"` to show the timer only when the running task has an estimate. Use `true` (the default) to show either clock or `false` to hide the timer.
+
 ![Running task with its remaining estimate in the status bar](resources/demo/timer-running.png)
 
 ![Paused task with an added toggle timestamp and paused marker; the active status bar timer is hidden](resources/demo/timer-paused.png)
