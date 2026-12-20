@@ -222,7 +222,9 @@ export const parseMarkdownTasks = (
       continue;
     if (!raw.trim()) continue;
 
+    const atx = raw.match(/^[ \t]*(#{1,6})(?=[ \t]|$)(.*)\s*$/);
     const setext =
+      !atx &&
       indent <= fenceBase + 3 &&
       !taskPattern.test(raw) &&
       !/^[ \t]*(?:[-+*]|\d+[.)])[ \t]+/.test(raw) &&
@@ -230,8 +232,7 @@ export const parseMarkdownTasks = (
       indentWidth(lines[lineNumber + 1]) <= fenceBase + 3 &&
       /^[ \t]*(=+|-+)[ \t]*$/.exec(lines[lineNumber + 1]);
     const heading =
-      raw.match(/^[ \t]*(#{1,6})[ \t]+(.+?)\s*$/) ||
-      (setext ? ['', setext[1][0] === '=' ? '#' : '##', raw.trim()] : undefined);
+      atx || (setext ? ['', setext[1][0] === '=' ? '#' : '##', raw.trim()] : undefined);
     if (heading) {
       const owner = container && container.lineNumber;
       while (

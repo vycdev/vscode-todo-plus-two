@@ -559,6 +559,22 @@ describe('Markdown task sources', () => {
     expect(tasks.map((node) => node.title)).to.deep.equal(['Inside', 'Nested task']);
   });
 
+  it('uses empty ATX headings as task section boundaries at their actual level', () => {
+    for (const boundary of ['#', '##', '## ', '##\t', '## ###']) {
+      const content = `## Tasks\n- [ ] Included\n###\n- [ ] Nested\n${boundary}\n- [ ] Outside`;
+      const scoped = parseMarkdownTasks(content, { scope: 'sections' });
+      expect(
+        scoped.filter((node) => node.kind === 'todo').map((node) => node.title),
+        JSON.stringify(boundary)
+      ).to.deep.equal(['Included', 'Nested']);
+      expect(scoped.find((node) => node.lineNumber === 2)).to.include({ heading: 3, title: '' });
+
+      const all = parseMarkdownTasks(content);
+      expect(all.find((node) => node.lineNumber === 4)).to.include({ kind: 'project', title: '' });
+      expect(all.find((node) => node.title === 'Outside').parent).to.equal(4);
+    }
+  });
+
   it('uses visible heading text when selecting task sections with HTML comments', () => {
     const content =
       '# Note\n## Tasks <!-- private label -->\n- [ ] Included\n## Notes\n- [ ] Excluded';
