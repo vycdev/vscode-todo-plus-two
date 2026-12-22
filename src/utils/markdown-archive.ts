@@ -48,7 +48,8 @@ const pathOf = (
   const path = [];
   let parent = nodes.find((candidate) => candidate.lineNumber === node.parent);
   while (parent && !parent.archiveRoot) {
-    path.unshift(pathTitle(parent, options));
+    // An empty heading has no label to recreate in the archive.
+    if (parent.title || !parent.heading) path.unshift(pathTitle(parent, options));
     parent = nodes.find((candidate) => candidate.lineNumber === parent.parent);
   }
   return path;

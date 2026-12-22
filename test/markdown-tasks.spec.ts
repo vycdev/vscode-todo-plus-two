@@ -690,6 +690,26 @@ describe('Markdown archive round trips', () => {
     expect(nodes.filter((node) => node.kind === 'todo')).to.have.length(3);
   });
 
+  it('leaves empty headings out of archived paths', () => {
+    const source = '## Tasks\n###\n- [x] One\n###\n- [x] Two';
+    const blocks = collectMarkdownArchiveBlocks(source, {});
+    const archived = insertMarkdownArchiveBlocks(
+      removeMarkdownArchiveBlocks(source, blocks),
+      blocks,
+      {}
+    );
+    expect(archived).to.include('# Archive\nTasks:\n  - [x] One\n  - [x] Two');
+
+    const archivedBlocks = collectMarkdownArchiveBlocks(archived, {}, undefined, true);
+    const restored = insertMarkdownArchiveBlocks(
+      removeMarkdownArchiveBlocks(archived, archivedBlocks),
+      archivedBlocks,
+      {},
+      false
+    );
+    expect(restored).to.include('###\n- [x] One\n- [x] Two');
+  });
+
   it('recognizes custom archive names containing trailing heading markers', () => {
     for (const archiveName of ['History #', 'History ###', '**History**']) {
       const options = { archiveName };
