@@ -559,6 +559,22 @@ describe('Markdown task sources', () => {
     expect(tasks.map((node) => node.title)).to.deep.equal(['Inside', 'Nested task']);
   });
 
+  it('uses empty ATX headings as task section boundaries at their actual level', () => {
+    for (const boundary of ['#', '##', '## ', '##\t', '## ###']) {
+      const content = `## Tasks\n- [ ] Included\n###\n- [ ] Nested\n${boundary}\n- [ ] Outside`;
+      const scoped = parseMarkdownTasks(content, { scope: 'sections' });
+      expect(
+        scoped.filter((node) => node.kind === 'todo').map((node) => node.title),
+        JSON.stringify(boundary)
+      ).to.deep.equal(['Included', 'Nested']);
+      expect(scoped.find((node) => node.lineNumber === 2)).to.include({ heading: 3, title: '' });
+
+      const all = parseMarkdownTasks(content);
+      expect(all.find((node) => node.lineNumber === 4)).to.include({ kind: 'project', title: '' });
+      expect(all.find((node) => node.title === 'Outside').parent).to.equal(4);
+    }
+  });
+
   it('uses visible heading text when selecting task sections with HTML comments', () => {
     const content =
       '# Note\n## Tasks <!-- private label -->\n- [ ] Included\n## Notes\n- [ ] Excluded';
@@ -672,6 +688,26 @@ describe('Markdown archive round trips', () => {
     const child = nodes.find((node) => node.kind === 'todo' && node.title === 'Child');
     expect(child.parent).to.equal(1);
     expect(nodes.filter((node) => node.kind === 'todo')).to.have.length(3);
+  });
+
+  it('leaves empty headings out of archived paths', () => {
+    const source = '## Tasks\n###\n- [x] One\n###\n- [x] Two';
+    const blocks = collectMarkdownArchiveBlocks(source, {});
+    const archived = insertMarkdownArchiveBlocks(
+      removeMarkdownArchiveBlocks(source, blocks),
+      blocks,
+      {}
+    );
+    expect(archived).to.include('# Archive\nTasks:\n  - [x] One\n  - [x] Two');
+
+    const archivedBlocks = collectMarkdownArchiveBlocks(archived, {}, undefined, true);
+    const restored = insertMarkdownArchiveBlocks(
+      removeMarkdownArchiveBlocks(archived, archivedBlocks),
+      archivedBlocks,
+      {},
+      false
+    );
+    expect(restored).to.include('###\n- [x] One\n- [x] Two');
   });
 
   it('recognizes custom archive names containing trailing heading markers', () => {
