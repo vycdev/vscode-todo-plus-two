@@ -606,6 +606,24 @@ describe('Markdown task sources', () => {
     ).to.deep.equal(['Inside']);
   });
 
+  it('keeps literal trailing hashes in Setext headings when matching task sections', () => {
+    const content = 'Tasks #\n-------\n[ ] Underlined\n\n## Tasks ##\n[ ] ATX';
+    const literal = parseMarkdownTasks(content, {
+      scope: 'sections',
+      sections: ['Tasks #'],
+    });
+    expect(literal.map((node) => [node.kind, node.title])).to.deep.equal([
+      ['project', 'Tasks #'],
+      ['todo', 'Underlined'],
+    ]);
+
+    const defaults = parseMarkdownTasks(content, { scope: 'sections' });
+    expect(defaults.map((node) => [node.kind, node.title])).to.deep.equal([
+      ['project', 'Tasks'],
+      ['todo', 'ATX'],
+    ]);
+  });
+
   it('excludes indented code under ordinary list groups', () => {
     const content = '- Group\n      [ ] Code example\n  - [ ] Actual child';
     expect(

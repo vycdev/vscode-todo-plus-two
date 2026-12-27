@@ -2,6 +2,7 @@
 
 #### Fixes
 
+- Preserved trailing `#` characters in underlined Markdown headings so their titles display and match task section settings correctly. [#343](https://github.com/vycdev/vscode-todo-plus-two/issues/343)
 - Kept Markdown tasks after an empty heading out of the preceding task section. [#341](https://github.com/vycdev/vscode-todo-plus-two/issues/341)
 - Preserved Markdown list bullets and numbering when toggling a custom task symbol that also appears in the list prefix. [#337](https://github.com/vycdev/vscode-todo-plus-two/issues/337)
 - Kept Markdown thematic breaks (`***`, `_ _ _`, and `- - -`) unchanged when using Toggle Box, while still allowing checkboxes on prose and list items.

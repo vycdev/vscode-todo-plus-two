@@ -35,8 +35,7 @@ const markdownColumns = (text: string) =>
   Array.from(text).reduce((column, char) => column + (char === '\t' ? 4 - (column % 4) : 1), 0);
 const projectTitle = (text: string) =>
   /^\*\*[\s\S]*\*\*$/.test(text) ? text.slice(2, -2).replace(/\\([!-/:-@[-`{-~])/g, '$1') : text;
-const headingTitle = (text: string) => {
-  const heading = text.replace(/[ \t]+#+[ \t]*$/, '');
+const headingTitle = (heading: string) => {
   let visible = heading;
   getMarkdownCommentRanges(heading)
     .reverse()
@@ -245,7 +244,8 @@ export const parseMarkdownTasks = (
       if (owner === undefined) indented.length = 0;
       const section = headings[headings.length - 1];
       const parent = section && section.headingOwner === owner ? section : container;
-      const title = headingTitle(heading[2]);
+      const headingText = atx ? atx[2].replace(/[ \t]+#+[ \t]*$/, '') : heading[2];
+      const title = headingTitle(headingText);
       const archiveRoot = title.toLowerCase() === (options.archiveName || 'Archive').toLowerCase();
       const node: MarkdownTaskNode = {
         kind: 'project',
